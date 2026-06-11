@@ -107,7 +107,7 @@ namespace Wink
             if (!_logged)
             {
                 _logged = true;
-                WinkPlugin.Log.LogInfo($"[Wink] {expressions.Count} expressions, winks on {WinkConfig.NormalWinkKey.Value} (normal) / {WinkConfig.SeductiveWinkKey.Value} (seductive)");
+                WinkPlugin.Log.LogInfo($"[Wink] {expressions.Count} expressions, wink on {WinkConfig.WinkKey.Value}");
             }
 
             float spd = WinkConfig.EyelidSpeed.Value;
@@ -149,12 +149,10 @@ namespace Wink
                 && __instance == __instance.playerAvatar.playerExpression
                 && MenuManager.instance != null && !MenuManager.instance.currentMenuPage)
             {
-                WinkStyle? pressed = null;
-                if (Input.GetKeyDown(WinkConfig.NormalWinkKey.Value)) pressed = WinkStyle.Normal;
-                else if (Input.GetKeyDown(WinkConfig.SeductiveWinkKey.Value)) pressed = WinkStyle.Seductive;
-
-                if (pressed is WinkStyle pressedStyle)
+                if (Input.GetKeyDown(WinkConfig.WinkKey.Value))
                 {
+                    var pressedStyle = WinkConfig.Style.Value == WinkConfig.StyleSeductive
+                        ? WinkStyle.Seductive : WinkStyle.Normal;
                     WinkAnim.Start(__instance, pressedStyle);
 
                     var ui = PlayerExpressionsUI.instance;

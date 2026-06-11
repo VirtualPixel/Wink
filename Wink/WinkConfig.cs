@@ -9,8 +9,13 @@ namespace Wink
         // blink fallback we flash to players without the mod.
         public const int BlinkSlot = 4;
 
-        public static ConfigEntry<KeyCode> NormalWinkKey = null!;
-        public static ConfigEntry<KeyCode> SeductiveWinkKey = null!;
+        // Style values for the dropdown. Strings instead of an enum so the
+        // in-game config renders spaced, human labels.
+        public const string StyleNormal = "Normal";
+        public const string StyleSeductive = "Seductive";
+
+        public static ConfigEntry<KeyCode> WinkKey = null!;
+        public static ConfigEntry<string> Style = null!;
         public static ConfigEntry<bool> BlinkForOthers = null!;
         public static ConfigEntry<bool> WinkLeftEye = null!;
         public static ConfigEntry<float> NormalDuration = null!;
@@ -21,12 +26,13 @@ namespace Wink
 
         public static void Init(ConfigFile config)
         {
-            NormalWinkKey = config.Bind("Wink", "Normal wink key", KeyCode.Alpha3,
-                "Quick friendly wink - one eye, no frills. NOTE: 3 is also vanilla inventory slot 3, so a press " +
-                "does both; rebind one of them if that bothers you. The six expression keys (5-0) stay vanilla.");
+            WinkKey = config.Bind("Wink", "Wink key", KeyCode.Alpha4,
+                "Wink. Pick which wink it does with the 'Wink style' setting. The inventory keys (1-3) and the " +
+                "six expression keys (5-0) stay vanilla.");
 
-            SeductiveWinkKey = config.Bind("Wink", "Seductive wink key", KeyCode.Alpha4,
-                "Slow, deliberate wink - the other eye goes half-lidded and the head tilts.");
+            Style = config.Bind("Wink", "Wink style", StyleNormal, new ConfigDescription(
+                "Normal is a quick close-and-reopen. Seductive is slower - the other eye goes half-lidded and the head tilts.",
+                new AcceptableValueList<string>(StyleNormal, StyleSeductive)));
 
             BlinkForOthers = config.Bind("Wink", "Blink for unmodded players", true,
                 "Also flash the vanilla closed-eyes face for a split second so players WITHOUT the mod see a quick " +

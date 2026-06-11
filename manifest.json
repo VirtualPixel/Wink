@@ -1,8 +1,8 @@
 {
   "name": "Wink",
-  "version_number": "1.0.0",
+  "version_number": "1.1.0",
   "website_url": "",
-  "description": "Two winks on their own keys - a quick friendly one and a slow seductive one. They layer over your current face; the six expression keys stay vanilla. Friends with the mod see the wink, everyone else a quick blink.",
+  "description": "A wink on its own key, normal or seductive (pick in settings). Layers over your current face; expression keys stay vanilla. Friends with the mod see the wink, everyone else a quick blink.",
   "dependencies": [
     "BepInEx-BepInExPack-5.4.2305"
   ]
