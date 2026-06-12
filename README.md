@@ -4,7 +4,7 @@ One eye says plenty.
 
 A wink for R.E.P.O. on its own key, in two flavors: a quick friendly one and a slow seductive one. Pick the flavor in settings. It layers over whatever face you're already making, all six expression keys stay exactly vanilla, and the little preview at the bottom plays along.
 
-**Client-side. Only you need it installed.**
+**Client-side, no host requirement. Friends with the mod see the wink, everyone else sees a quick blink.**
 
 ## The two styles
 
