@@ -10,13 +10,11 @@ A wink for R.E.P.O. on its own key, in two flavors: a quick friendly one and a s
 
 - **Normal**: a quick close-and-reopen. One eye, no frills. For "nice grab" and "we both saw that".
 
-<!-- GIF: normal wink. Thunderstore needs an absolute URL, e.g.
-![Normal wink](https://raw.githubusercontent.com/USER/Wink/main/media/wink-normal.gif) -->
+![Normal wink](https://raw.githubusercontent.com/VirtualPixel/Wink/master/media/wink-normal.gif)
 
 - **Seductive**: slower and deliberate. The other eye goes half-lidded and the head tilts. For the shop, mostly.
 
-<!-- GIF: seductive wink.
-![Seductive wink](https://raw.githubusercontent.com/USER/Wink/main/media/wink-seductive.gif) -->
+![Seductive wink](https://raw.githubusercontent.com/VirtualPixel/Wink/master/media/wink-seductive.gif)
 
 Both combine with your current expression. Wink mid-happy, mid-angry, mid-anything; the winking eye travels shut and back while the rest of the face stays yours.
 
@@ -35,4 +33,4 @@ All of it lives in the in-game mod menu (REPOConfig). The key is rebindable (def
 - The closed-eye pose is learned from the game's own expressions at runtime, so eyelid angles survive game updates without hardcoded numbers.
 - Touches nothing but the expression blend. No items, no upgrades, no stats.
 
-Found a bug or want a third wink? Open an issue.
+Found a bug or want a third wink? [Open an issue](https://github.com/VirtualPixel/Wink/issues).
