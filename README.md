@@ -1,8 +1,10 @@
 # Wink
 
-One eye says plenty.
+A wink emote for R.E.P.O. One eye says plenty.
 
-A wink for R.E.P.O. on its own key, in two flavors: a quick friendly one and a slow seductive one. Pick the flavor in settings. It layers over whatever face you're already making, all six expression keys stay exactly vanilla, and the little preview at the bottom plays along.
+Wink adds a seventh expression, a one-eyed wink, on its own key. It doesn't touch the six the game ships with: bind it and you've got a new facial expression to throw across the shop after a clean grab. Normal or seductive, your pick in settings.
+
+It layers over whatever expression you're already making, and the preview Semibot at the bottom plays the wink along with you.
 
 **Client-side, no host requirement. Friends with the mod see the wink, everyone else sees a quick blink.**
 
