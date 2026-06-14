@@ -12,11 +12,11 @@ It layers over whatever expression you're already making, and the preview Semibo
 
 - **Normal**: a quick close-and-reopen. One eye, no frills. For "nice grab" and "we both saw that".
 
-![Normal wink](https://raw.githubusercontent.com/VirtualPixel/Wink/master/media/wink-normal.gif)
+![Normal wink](https://raw.githubusercontent.com/VirtualPixel/Wink/main/media/wink-normal.gif)
 
 - **Seductive**: slower and deliberate. The other eye goes half-lidded and the head tilts. For the shop, mostly.
 
-![Seductive wink](https://raw.githubusercontent.com/VirtualPixel/Wink/master/media/wink-seductive.gif)
+![Seductive wink](https://raw.githubusercontent.com/VirtualPixel/Wink/main/media/wink-seductive.gif)
 
 Both combine with your current expression. Wink mid-happy, mid-angry, mid-anything; the winking eye travels shut and back while the rest of the face stays yours.
 
