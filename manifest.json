@@ -1,6 +1,6 @@
 {
   "name": "Wink",
-  "version_number": "1.0.0",
+  "version_number": "1.0.1",
   "website_url": "https://github.com/VirtualPixel/Wink",
   "description": "Wink emote for R.E.P.O. A one-eyed wink on its own key, normal or seductive. A face expression cosmetic that layers over your current emote. Client-side, no host needed: friends see the wink, everyone else a quick blink.",
   "dependencies": [
