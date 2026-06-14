@@ -23,12 +23,16 @@ namespace Wink
         public static ConfigEntry<float> EyelidSpeed = null!;
         public static ConfigEntry<float> SultryLid = null!;
         public static ConfigEntry<float> HeadTilt = null!;
+        public static ConfigEntry<float> PreviewLeadIn = null!;
+        public static ConfigEntry<float> PreviewHold = null!;
 
         public static void Init(ConfigFile config)
         {
             WinkKey = config.Bind("Wink", "Wink key", KeyCode.Alpha4,
-                "Wink. Pick which wink it does with the 'Wink style' setting. The inventory keys (1-3) and the " +
-                "six expression keys (5-0) stay vanilla.");
+                "Key that plays the wink. This is a NEW expression on its own key, nothing the game ships with is " +
+                "changed: the inventory keys (1-3) and the six vanilla expression keys (5-0) stay exactly as they are. " +
+                "Default is Alpha4, which is Unity's name for the 4 key on the number row (not the numpad). " +
+                "Pick which wink it plays with the 'Wink style' setting.");
 
             Style = config.Bind("Wink", "Wink style", StyleNormal, new ConfigDescription(
                 "Normal is a quick close-and-reopen. Seductive is slower - the other eye goes half-lidded and the head tilts.",
@@ -60,6 +64,17 @@ namespace Wink
             HeadTilt = config.Bind("Wink", "Head tilt", 10f, new ConfigDescription(
                 "Seductive wink only: head tilt in degrees (sign flips direction). 0 = none.",
                 new AcceptableValueRange<float>(-25f, 25f)));
+
+            PreviewLeadIn = config.Bind("Wink", "Preview lead-in", 0.5f, new ConfigDescription(
+                "Seconds the bottom preview holds your face open AFTER it has fully risen, before the wink " +
+                "plays. The wink already waits for the preview to finish rising; this is the extra beat on " +
+                "top of that. Preview only - the wink others see in-world stays instant.",
+                new AcceptableValueRange<float>(0f, 3f)));
+
+            PreviewHold = config.Bind("Wink", "Preview hold", 0.9f, new ConfigDescription(
+                "Seconds the bottom preview lingers after the wink finishes, before it settles back. " +
+                "Preview only - your in-world wink is unaffected.",
+                new AcceptableValueRange<float>(0f, 3f)));
         }
     }
 }

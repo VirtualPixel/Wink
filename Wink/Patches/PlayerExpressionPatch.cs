@@ -52,12 +52,20 @@ namespace Wink
     // PlayerExpression was destroyed mid-wink (scene change), so the dict never grows.
     internal static class WinkAnim
     {
-        private class Anim { public float Timer; public float Dur; public WinkStyle Style; public float Amount; }
+        private class Anim { public bool WaitUp; public float LeadIn; public float Timer; public float Dur; public float Hold; public WinkStyle Style; public float Amount; }
+
+        // The preview doll sits at 0.7 scale while idle and lerps to 1.0 when summoned. Treat it as
+        // "fully up" once it has essentially reached full size, so the wink never starts mid-rise.
+        private const float PreviewUpThreshold = 0.95f;
 
         private static readonly Dictionary<PlayerExpression, Anim> _anims = new();
         private static readonly List<PlayerExpression> _dead = new();
 
-        public static void Start(PlayerExpression pe, WinkStyle style)
+        // leadIn/hold pad the wink with a beat of held-open face before and after. The in-world avatar
+        // passes 0/0/false (instant, responsive, matches the networked send); the bottom preview passes
+        // the configured pad and waitForPreviewUp=true so its wink waits for the doll to finish rising,
+        // then holds a beat, winks, and lingers before it settles back.
+        public static void Start(PlayerExpression pe, WinkStyle style, float leadIn = 0f, float hold = 0f, bool waitForPreviewUp = false)
         {
             // Unity fake-null: the reference is alive (hashable), the underlying object is destroyed.
             foreach (var key in _anims.Keys)
@@ -68,16 +76,50 @@ namespace Wink
             float dur = Mathf.Max(0.05f, style == WinkStyle.Seductive
                 ? WinkConfig.SeductiveDuration.Value
                 : WinkConfig.NormalDuration.Value);
-            _anims[pe] = new Anim { Timer = dur, Dur = dur, Style = style };
+            _anims[pe] = new Anim
+            {
+                WaitUp = waitForPreviewUp,
+                LeadIn = Mathf.Max(0f, leadIn),
+                Timer = dur,
+                Dur = dur,
+                Hold = Mathf.Max(0f, hold),
+                Style = style,
+            };
         }
 
         public static void Tick(PlayerExpression pe)
         {
             if (!_anims.TryGetValue(pe, out var a)) return;
-            a.Timer -= Time.deltaTime;
-            if (a.Timer <= 0f) { _anims.Remove(pe); return; }
-            // 0 (open) -> 1 (shut) -> 0 (open) across the duration.
-            a.Amount = Mathf.Sin(Mathf.PI * (1f - a.Timer / a.Dur));
+
+            // Preview only: hold the wink (eyes open) until the doll has finished rising to full size,
+            // so it never starts winking mid-pop-up. The in-world avatar never sets this, so the wink
+            // others see stays instant.
+            if (a.WaitUp)
+            {
+                var ui = PlayerExpressionsUI.instance;
+                if (ui != null && ui.rectShrink != null && ui.rectShrink.localScale.x < PreviewUpThreshold)
+                {
+                    a.Amount = 0f;
+                    return;
+                }
+                a.WaitUp = false;
+            }
+
+            // Lead-in: a slight beat of held-open face once the preview is up, before the wink starts.
+            if (a.LeadIn > 0f) { a.LeadIn -= Time.deltaTime; a.Amount = 0f; return; }
+
+            // The wink: 0 (open) -> 1 (shut) -> 0 (open) across the duration.
+            if (a.Timer > 0f)
+            {
+                a.Timer -= Time.deltaTime;
+                if (a.Timer > 0f) { a.Amount = Mathf.Sin(Mathf.PI * (1f - a.Timer / a.Dur)); return; }
+                a.Amount = 0f;
+            }
+
+            // Hold: keep the face open for a beat after the wink before letting it expire.
+            if (a.Hold > 0f) { a.Hold -= Time.deltaTime; a.Amount = 0f; return; }
+
+            _anims.Remove(pe);
         }
 
         public static bool TryGet(PlayerExpression pe, out float amount, out WinkStyle style)
@@ -144,10 +186,12 @@ namespace Wink
             // one-frame keydown is gone by the time it wakes - vanilla gets away with this because
             // expressions are hold-keys. So we start the preview's wink for it, explicitly.
             var vis = __instance.playerVisuals;
-            if (__instance.isLocal && vis != null && !vis.isMenuAvatar
+            // The local Semibot driving the in-world face and the wink key - not a menu/preview avatar.
+            bool isWorldAvatar = __instance.isLocal && vis != null && !vis.isMenuAvatar
                 && __instance.playerAvatar != null
-                && __instance == __instance.playerAvatar.playerExpression
-                && MenuManager.instance != null && !MenuManager.instance.currentMenuPage)
+                && __instance == __instance.playerAvatar.playerExpression;
+
+            if (isWorldAvatar && MenuManager.instance != null && !MenuManager.instance.currentMenuPage)
             {
                 if (Input.GetKeyDown(WinkConfig.WinkKey.Value))
                 {
@@ -159,31 +203,55 @@ namespace Wink
                     if (ui != null)
                     {
                         // Same as vanilla key presses: full-size preview while it plays - and arm the
-                        // doll's own wink so it's already running when the doll activates.
+                        // doll's own wink so it's already running when the doll activates. Pad the doll's
+                        // wink with a lead-in/hold so it settles fully before winking and lingers after,
+                        // instead of firing mid-pop-up.
                         ui.ShrinkReset();
-                        if (ui.playerExpression != null) WinkAnim.Start(ui.playerExpression, pressedStyle);
+                        if (ui.playerExpression != null)
+                            WinkAnim.Start(ui.playerExpression, pressedStyle,
+                                WinkConfig.PreviewLeadIn.Value, WinkConfig.PreviewHold.Value,
+                                waitForPreviewUp: true);
                     }
 
                     if (!__instance.onlyVisualRepresentation)
-                        WinkNet.Send(__instance.playerAvatar, pressedStyle);
+                        WinkNet.Send(__instance.playerAvatar!, pressedStyle); // isWorldAvatar proved non-null
                 }
             }
 
             WinkAnim.Tick(__instance);
-            if (!WinkAnim.TryGet(__instance, out float amt, out WinkStyle style)) return;
+            bool ownAnim = WinkAnim.TryGet(__instance, out float amt, out WinkStyle style);
 
-            // Keep isExpressing true for the wink's lifetime so the eyelids stay rigged.
+            // The preview doll is only shown while the LOCAL in-world avatar reads as expressing, but it
+            // rides its own (longer) padded wink: wait-for-rise, beat, wink, then a hold. The in-world
+            // wink is instant, so without help the avatar stops expressing ~one wink later and the game
+            // dismisses the doll before its wink has even reopened. So the always-running world avatar
+            // nurses the doll: it keeps itself expressing and re-pins the doll at full size for as long
+            // as the doll's wink is alive. (The world avatar's own wink to others stays instant.)
+            bool nurseDoll = false;
+            var pui = PlayerExpressionsUI.instance;
+            if (pui != null && pui.playerExpression != null
+                && WinkAnim.TryGet(pui.playerExpression, out _, out _))
+            {
+                // The doll and the world avatar are distinct PlayerExpression instances, so at most one
+                // branch matches __instance per tick. Either way, re-pin the doll at full size.
+                if (pui.playerExpression == __instance || isWorldAvatar) pui.ShrinkReset();
+                nurseDoll = isWorldAvatar;
+            }
+
+            if (!ownAnim && !nurseDoll) return;
+
+            // Keep isExpressing true so the eyelids stay rigged (own wink) and the doll stays shown
+            // (nursing). Wink-from-rest: no real expression is up, so give the blend the neutral face as a
+            // base. (Excludes the blink slot - on receiving clients its weight is the incoming blink, not a
+            // face the sender is holding.)
             expressions[0].timer = Mathf.Max(expressions[0].timer, KeepAliveTimer);
-
-            // Wink-from-rest: no real expression is up, so give the blend the neutral face as a base.
-            // (Excludes the blink slot - on receiving clients its weight is the incoming blink, not a face
-            // the sender is holding.)
             float held = 0f;
             for (int i = 1; i < expressions.Count; i++)
                 if (i != WinkConfig.BlinkSlot) held += expressions[i].weight;
             if (held < HeldFaceMinWeight) expressions[0].weight = 100f;
 
-            if (vis != null && style == WinkStyle.Seductive)
+            // Head tilt only while THIS instance's own wink is actually playing.
+            if (ownAnim && vis != null && style == WinkStyle.Seductive)
                 vis.HeadTiltOverride(WinkConfig.HeadTilt.Value * amt);
         }
     }
