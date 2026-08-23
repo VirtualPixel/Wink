@@ -79,7 +79,10 @@ namespace Wink
         public static void Tick(PlayerExpression pe)
         {
             if (!_clocks.TryGetValue(pe, out var clock)) return;
-            if (!clock.Advance(Time.deltaTime, PreviewIsUp())) _clocks.Remove(pe);
+            var blink = pe.expressions != null && WinkConfig.BlinkSlot < pe.expressions.Count
+                ? pe.expressions[WinkConfig.BlinkSlot] : null;
+            if (!clock.Advance(Time.deltaTime, PreviewIsUp(), blink?.weight ?? 0f, blink?.stopExpressing ?? false))
+                _clocks.Remove(pe);
         }
 
         public static bool TryGet(PlayerExpression pe, out float amount, out WinkStyle style)
@@ -233,7 +236,9 @@ namespace Wink
         [HarmonyPostfix]
         public static void Postfix(PlayerExpression __instance, bool isLeft, EyeSettings __result)
         {
-            if (!WinkAnim.TryGet(__instance, out float amt, out WinkStyle style) || amt <= 0f) return;
+            // No amount check: a spent wink stays registered while the broadcast blink drains, and the
+            // blend still has to cancel that blink out on those frames.
+            if (!WinkAnim.TryGet(__instance, out float amt, out WinkStyle style)) return;
             var closed = WinkState.Closed;
             if (closed == null || __result == null) return;
 

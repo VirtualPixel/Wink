@@ -26,10 +26,17 @@ namespace Wink
         public static void Apply(ref LidPose pose, in LidPose blink, float blinkWeight, float totalWeight,
             in LidPose closed, float amount, bool winkEye, bool seductive, float sultryLid)
         {
-            if (amount <= 0f) return;
+            // Subtract first even at amount 0: WinkClock holds the face open past the end of the wink
+            // while the blink drains, and those frames are exactly the ones that need cancelling.
             SubtractBlink(ref pose, blink, blinkWeight, totalWeight);
+            if (amount <= 0f) return;
             Wink(ref pose, closed, amount, winkEye, seductive, sultryLid);
         }
+
+        // Whether the blink slot still carries enough weight to drag both eyes shut. Only true once
+        // the sender has stopped it - a face someone is deliberately holding is theirs to keep.
+        public static bool BlinkStillFading(float blinkWeight, bool blinkStopping)
+            => blinkStopping && blinkWeight > MinWeight;
 
         public static void SubtractBlink(ref LidPose pose, in LidPose blink, float blinkWeight, float totalWeight)
         {
