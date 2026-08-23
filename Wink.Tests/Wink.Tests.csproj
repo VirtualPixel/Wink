@@ -35,6 +35,7 @@
        the game at runtime, which a test host does not have. -->
   <ItemGroup>
     <Compile Include="../Wink/Services/WinkBlend.cs" Link="Services/WinkBlend.cs" />
+    <Compile Include="../Wink/Services/WinkClock.cs" Link="Services/WinkClock.cs" />
   </ItemGroup>
 
 </Project>

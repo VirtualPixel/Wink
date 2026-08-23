@@ -44,21 +44,18 @@ namespace Wink
         };
     }
 
-    internal enum WinkStyle { Normal = 0, Seductive = 1 }
-
     // Per-face one-shot wink: close -> reopen across the style's duration, drawn by WinkBlendPatch.
     // Keyed per PlayerExpression so the in-world Semibot and the bottom preview animate independently.
-    // Entries live only while a wink plays - Tick removes them when done, and Start sweeps keys whose
-    // PlayerExpression was destroyed mid-wink (scene change), so the dict never grows.
+    // Entries live only while a wink plays - Tick drops them when the clock is spent, and Start sweeps
+    // keys whose PlayerExpression was destroyed mid-wink (scene change), so the dict never grows.
+    // The phases themselves live in WinkClock; this is the Unity side of it.
     internal static class WinkAnim
     {
-        private class Anim { public bool WaitUp; public float LeadIn; public float Timer; public float Dur; public float Hold; public WinkStyle Style; public float Amount; }
-
         // The preview doll sits at 0.7 scale while idle and lerps to 1.0 when summoned. Treat it as
         // "fully up" once it has essentially reached full size, so the wink never starts mid-rise.
         private const float PreviewUpThreshold = 0.95f;
 
-        private static readonly Dictionary<PlayerExpression, Anim> _anims = new();
+        private static readonly Dictionary<PlayerExpression, WinkClock> _clocks = new();
         private static readonly List<PlayerExpression> _dead = new();
 
         // leadIn/hold pad the wink with a beat of held-open face before and after. The in-world avatar
@@ -68,66 +65,35 @@ namespace Wink
         public static void Start(PlayerExpression pe, WinkStyle style, float leadIn = 0f, float hold = 0f, bool waitForPreviewUp = false)
         {
             // Unity fake-null: the reference is alive (hashable), the underlying object is destroyed.
-            foreach (var key in _anims.Keys)
+            foreach (var key in _clocks.Keys)
                 if (key == null) _dead.Add(key!);
-            foreach (var key in _dead) _anims.Remove(key);
+            foreach (var key in _dead) _clocks.Remove(key);
             _dead.Clear();
 
             float dur = Mathf.Max(0.05f, style == WinkStyle.Seductive
                 ? WinkConfig.SeductiveDuration.Value
                 : WinkConfig.NormalDuration.Value);
-            _anims[pe] = new Anim
-            {
-                WaitUp = waitForPreviewUp,
-                LeadIn = Mathf.Max(0f, leadIn),
-                Timer = dur,
-                Dur = dur,
-                Hold = Mathf.Max(0f, hold),
-                Style = style,
-            };
+            _clocks[pe] = new WinkClock(style, dur, Mathf.Max(0f, leadIn), Mathf.Max(0f, hold), waitForPreviewUp);
         }
 
         public static void Tick(PlayerExpression pe)
         {
-            if (!_anims.TryGetValue(pe, out var a)) return;
-
-            // Preview only: hold the wink (eyes open) until the doll has finished rising to full size,
-            // so it never starts winking mid-pop-up. The in-world avatar never sets this, so the wink
-            // others see stays instant.
-            if (a.WaitUp)
-            {
-                var ui = PlayerExpressionsUI.instance;
-                if (ui != null && ui.rectShrink != null && ui.rectShrink.localScale.x < PreviewUpThreshold)
-                {
-                    a.Amount = 0f;
-                    return;
-                }
-                a.WaitUp = false;
-            }
-
-            // Lead-in: a slight beat of held-open face once the preview is up, before the wink starts.
-            if (a.LeadIn > 0f) { a.LeadIn -= Time.deltaTime; a.Amount = 0f; return; }
-
-            // The wink: 0 (open) -> 1 (shut) -> 0 (open) across the duration.
-            if (a.Timer > 0f)
-            {
-                a.Timer -= Time.deltaTime;
-                if (a.Timer > 0f) { a.Amount = Mathf.Sin(Mathf.PI * (1f - a.Timer / a.Dur)); return; }
-                a.Amount = 0f;
-            }
-
-            // Hold: keep the face open for a beat after the wink before letting it expire.
-            if (a.Hold > 0f) { a.Hold -= Time.deltaTime; a.Amount = 0f; return; }
-
-            _anims.Remove(pe);
+            if (!_clocks.TryGetValue(pe, out var clock)) return;
+            if (!clock.Advance(Time.deltaTime, PreviewIsUp())) _clocks.Remove(pe);
         }
 
         public static bool TryGet(PlayerExpression pe, out float amount, out WinkStyle style)
         {
-            if (_anims.TryGetValue(pe, out var a)) { amount = a.Amount; style = a.Style; return true; }
+            if (_clocks.TryGetValue(pe, out var clock)) { amount = clock.Amount; style = clock.Style; return true; }
             amount = 0f;
             style = WinkStyle.Normal;
             return false;
+        }
+
+        private static bool PreviewIsUp()
+        {
+            var ui = PlayerExpressionsUI.instance;
+            return ui == null || ui.rectShrink == null || ui.rectShrink.localScale.x >= PreviewUpThreshold;
         }
     }
 
