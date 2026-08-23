@@ -20,6 +20,7 @@ namespace Wink
         private readonly float _duration;
         private float _hold;
         private float _fade;
+        private float _prevBlink = float.MaxValue;
 
         public WinkClock(WinkStyle style, float duration, float leadIn, float hold, bool waitForPreviewUp)
         {
@@ -43,6 +44,9 @@ namespace Wink
             // Preview only: hold the wink open until the doll has finished rising to full size, so it
             // never starts winking mid-pop-up. The in-world avatar never waits, so the wink others see
             // stays instant.
+            float prevBlink = _prevBlink;
+            _prevBlink = blinkWeight;
+
             if (_waitUp)
             {
                 if (!previewUp) { Amount = 0f; return true; }
@@ -69,7 +73,7 @@ namespace Wink
             // open, until the slot is spent.
             Amount = 0f;
             _fade += dt;
-            return _fade < FadeCap && WinkBlend.BlinkStillFading(blinkWeight, blinkStopping);
+            return _fade < FadeCap && WinkBlend.BlinkStillFading(blinkWeight, prevBlink, blinkStopping);
         }
     }
 }

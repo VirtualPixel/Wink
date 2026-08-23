@@ -31,13 +31,13 @@ All of it lives in the in-game mod menu (REPOConfig), so you can retune the wink
 
 | Setting | Default | Description |
 |---|---|---|
-| Wink key | `Alpha4` | The key that plays the wink. Alpha4 is the 4 on the number row, not the numpad |
-| Wink style | `Normal` | `Normal` or `Seductive` |
+| Wink key | `Alpha4` | The key that plays the wink. That is the 4 on the number row, not the numpad |
+| Wink style | `Normal` | Which of the two styles above the key plays |
 | Blink for unmodded players | `true` | Flash the vanilla closed-eyes face so players without the mod see a blink instead of nothing |
 | Wink the left eye | `false` | Close the left eye instead of the right |
 | Normal wink duration | `0.35` | Seconds for the normal close-and-reopen |
 | Seductive wink duration | `0.7` | Seconds for the seductive one. Higher is slower and more deliberate |
-| Eyelid speed | `18` | Eyelid spring smoothing. Vanilla is 20, lower is softer |
+| Eyelid speed | `18` | Spring smoothing on the lids. Vanilla is 20, lower is softer |
 | Sultry lid | `0.4` | Seductive only: how far the other eye half-closes. 0 is wide open |
 | Head tilt | `10` | Seductive only: head tilt in degrees, sign flips the direction |
 | Preview lead-in | `0.5` | Seconds the bottom preview holds your face open before it winks |

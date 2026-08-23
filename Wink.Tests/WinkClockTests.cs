@@ -99,13 +99,28 @@ public class WinkClockTests
     }
 
     [Fact]
-    public void ABlinkThatNeverDrainsDoesNotKeepTheClockForever()
+    public void ABlinkThatCrawlsDownForeverDoesNotKeepTheClockForever()
     {
-        // A face whose Update stopped mid-wink (the player died) leaves the slot frozen at full weight.
+        // Pathological case: the slot keeps falling but never gets anywhere. The cap ends it.
+        var clock = new WinkClock(WinkStyle.Normal, 0.35f, 0f, 0f, waitForPreviewUp: false);
+        float t = 0f, blink = 100f;
+        while (t < 30f && clock.Advance(Frame, previewUp: true, blink, blinkStopping: true))
+        {
+            blink -= 0.0001f;
+            t += Frame;
+        }
+        Assert.InRange(t, 0.35f, 0.35f + 2f + 2f * Frame);
+    }
+
+    [Fact]
+    public void AStoppedButStillPinnedSlotIsNotTreatedAsResidue()
+    {
+        // Hold vanilla expression 4 through a wink and our own stop marks the slot stopped while the
+        // player keeps it pinned at full weight. That face is theirs; only a falling weight is ours.
         var clock = new WinkClock(WinkStyle.Normal, 0.35f, 0f, 0f, waitForPreviewUp: false);
         float t = 0f;
-        while (t < 30f && clock.Advance(Frame, previewUp: true, blinkWeight: 100f, blinkStopping: true)) t += Frame;
-        Assert.InRange(t, 0.35f, 0.35f + 2f + 2f * Frame);
+        while (clock.Advance(Frame, previewUp: true, blinkWeight: 100f, blinkStopping: true)) t += Frame;
+        Assert.InRange(t, 0.35f - 2f * Frame, 0.35f + Frame);
     }
 
     private static float Lerp(float a, float b, float f) => a + (b - a) * MathF.Min(MathF.Max(f, 0f), 1f);

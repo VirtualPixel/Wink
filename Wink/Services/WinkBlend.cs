@@ -33,10 +33,12 @@ namespace Wink
             Wink(ref pose, closed, amount, winkEye, seductive, sultryLid);
         }
 
-        // Whether the blink slot still carries enough weight to drag both eyes shut. Only true once
-        // the sender has stopped it - a face someone is deliberately holding is theirs to keep.
-        public static bool BlinkStillFading(float blinkWeight, bool blinkStopping)
-            => blinkStopping && blinkWeight > MinWeight;
+        // Whether the blink slot still carries enough weight to drag both eyes shut, and is on its way
+        // out rather than being held there. Slot 4 is a real vanilla face someone can hold down, and
+        // holding it through a wink leaves it stopped but pinned at full weight - that one is theirs
+        // to keep, so only a weight that is actually falling counts as our residue.
+        public static bool BlinkStillFading(float blinkWeight, float previousWeight, bool blinkStopping)
+            => blinkStopping && blinkWeight > MinWeight && blinkWeight < previousWeight;
 
         public static void SubtractBlink(ref LidPose pose, in LidPose blink, float blinkWeight, float totalWeight)
         {

@@ -213,10 +213,11 @@ namespace Wink
 
             if (!ownAnim && !nurseDoll) return;
 
-            // Keep isExpressing true so the eyelids stay rigged (own wink) and the doll stays shown
-            // (nursing). Wink-from-rest: no real expression is up, so give the blend the neutral face as a
-            // base. (Excludes the blink slot - on receiving clients its weight is the incoming blink, not a
-            // face the sender is holding.)
+            // Keep isExpressing true so the eyelids stay rigged (own wink, or the tail where the blend
+            // is still cancelling a draining blink) and the doll stays shown (nursing). Wink-from-rest:
+            // no real expression is up, so give the blend the neutral face as a base. (Excludes the blink
+            // slot - on receiving clients its weight is the incoming blink, not a face the sender is
+            // holding.)
             expressions[0].timer = Mathf.Max(expressions[0].timer, KeepAliveTimer);
             float held = 0f;
             for (int i = 1; i < expressions.Count; i++)
