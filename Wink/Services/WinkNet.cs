@@ -23,11 +23,22 @@ namespace Wink
             PunManager.instance.photonView.RPC(nameof(WinkRPC), RpcTarget.Others,
                 SemiFunc.PhotonViewIDPlayerAvatarLocal(), (int)style);
 
-            if (WinkConfig.BlinkForOthers.Value)
+            // Not if they are holding that face themselves. Unmodded players are already looking at
+            // closed eyes, so the fallback adds nothing, and our stop would clear an expression they
+            // never let go of - the game only re-sends it on the press.
+            if (WinkConfig.BlinkForOthers.Value && !HoldingBlink(avatar))
             {
                 avatar.PlayerExpressionSet(WinkConfig.BlinkSlot, 100f);
                 _blinkStopAt = Time.time + BlinkSeconds;
             }
+        }
+
+        private static bool HoldingBlink(PlayerAvatar avatar)
+        {
+            var expression = avatar.playerExpression;
+            if (expression == null || expression.expressions == null
+                || WinkConfig.BlinkSlot >= expression.expressions.Count) return false;
+            return expression.expressions[WinkConfig.BlinkSlot].isExpressing;
         }
 
         [PunRPC]
@@ -49,8 +60,9 @@ namespace Wink
             if (_blinkStopAt > 0f && Time.time >= _blinkStopAt)
             {
                 _blinkStopAt = 0f;
-                if (PlayerAvatar.instance != null)
-                    PlayerAvatar.instance.PlayerExpressionStop(WinkConfig.BlinkSlot);
+                var local = PlayerAvatar.instance;
+                if (local != null && !HoldingBlink(local))
+                    local.PlayerExpressionStop(WinkConfig.BlinkSlot);
             }
         }
     }

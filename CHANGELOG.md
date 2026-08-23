@@ -4,6 +4,7 @@
 
 - The wink no longer ends on a stray blink. The blink sent to players without the mod was still fading out when the wink finished, so for a few frames everyone watching with the mod saw both eyes drop a third shut.
 - The wink key stays quiet while the chat box or the console is open, the same as the vanilla expression keys.
+- Winking while you hold the closed-eyes expression no longer wipes that face off everyone else's screen. The blink fallback sits out when you are already making the face it would have flashed.
 
 ## 1.0.1
 
