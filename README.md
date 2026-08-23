@@ -27,7 +27,23 @@ Both combine with your current expression. Wink mid-happy, mid-angry, mid-anythi
 
 ## Settings
 
-All of it lives in the in-game mod menu (REPOConfig). The key is rebindable (default 4) and the style is a dropdown. Beyond that: each style's duration, which eye closes, how far the other eye drops on the seductive one, the head tilt, eyelid softness, and the blink fallback.
+All of it lives in the in-game mod menu (REPOConfig), so you can retune the wink between runs without restarting. The key is a rebindable dropdown and so is the style.
+
+| Setting | Default | Description |
+|---|---|---|
+| Wink key | `Alpha4` | The key that plays the wink. Alpha4 is the 4 on the number row, not the numpad |
+| Wink style | `Normal` | `Normal` or `Seductive` |
+| Blink for unmodded players | `true` | Flash the vanilla closed-eyes face so players without the mod see a blink instead of nothing |
+| Wink the left eye | `false` | Close the left eye instead of the right |
+| Normal wink duration | `0.35` | Seconds for the normal close-and-reopen |
+| Seductive wink duration | `0.7` | Seconds for the seductive one. Higher is slower and more deliberate |
+| Eyelid speed | `18` | Eyelid spring smoothing. Vanilla is 20, lower is softer |
+| Sultry lid | `0.4` | Seductive only: how far the other eye half-closes. 0 is wide open |
+| Head tilt | `10` | Seductive only: head tilt in degrees, sign flips the direction |
+| Preview lead-in | `0.5` | Seconds the bottom preview holds your face open before it winks |
+| Preview hold | `0.9` | Seconds the bottom preview lingers after the wink before it settles back |
+
+The last two are preview only. The wink other players see in-world stays instant either way.
 
 ## Compatibility
 
@@ -35,4 +51,12 @@ All of it lives in the in-game mod menu (REPOConfig). The key is rebindable (def
 - The closed-eye pose is learned from the game's own expressions at runtime, so eyelid angles survive game updates without hardcoded numbers.
 - Touches nothing but the expression blend. No items, no upgrades, no stats.
 
-Found a bug or want a third wink? [Open an issue](https://github.com/VirtualPixel/Wink/issues).
+## Contact
+
+| Purpose | Where |
+|---|---|
+| Bug reports and suggestions | [GitHub Issues](https://github.com/VirtualPixel/Wink/issues) |
+| Questions, test builds, or just hanging out | [Vippy's Discord](https://discord.gg/kKqhck2NrP) |
+| R.E.P.O. modding in general | [R.E.P.O. Modding Server](https://discord.gg/9fDzZ9sk95) |
+
+Everything I make stays free. If one of these mods made your runs better and you feel like saying thanks, there is a [Ko-fi](https://ko-fi.com/vippydev).
