@@ -1,4 +1,5 @@
-Wink/obj/
-Wink/bin/
+bin/
+obj/
 BuildZip/
 media/source/
+graphify-out/

@@ -256,10 +256,7 @@ namespace Wink
         }
     }
 
-    // Draw the wink on top of whatever the blend produced: the winking eye travels current -> shut ->
-    // current once; the other eye keeps its expression, just a little lidded. If the vanilla blink we
-    // broadcast for unmodded players is mixed in (it closes BOTH eyes), subtract it out exactly first -
-    // the blend is a plain weighted average, and we know the blink slot's data and weight.
+    // Draw the wink on top of whatever the blend produced (the math lives in WinkBlend).
     [HarmonyPatch(typeof(PlayerExpression), "BlendEyeSettings")]
     internal static class WinkBlendPatch
     {
@@ -277,31 +274,32 @@ namespace Wink
             float total = 0f;
             for (int i = 0; i < expressions.Count; i++) total += expressions[i].weight;
 
-            float w4 = expressions[blink]?.weight ?? 0f;
-            if (w4 > 0.5f && total > 0.001f)
-            {
-                float rest = total - w4;
-                var v4 = isLeft ? expressions[blink]!.leftEye : expressions[blink]!.rightEye;
-                if (rest > 0.5f && v4 != null)
-                {
-                    __result.upperLidClosedPercent = (__result.upperLidClosedPercent * total - v4.upperLidClosedPercent * w4) / rest;
-                    __result.lowerLidClosedPercent = (__result.lowerLidClosedPercent * total - v4.lowerLidClosedPercent * w4) / rest;
-                    __result.upperLidAngle = (__result.upperLidAngle * total - v4.upperLidAngle * w4) / rest;
-                    __result.lowerLidAngle = (__result.lowerLidAngle * total - v4.lowerLidAngle * w4) / rest;
-                    __result.pupilSize = (__result.pupilSize * total - v4.pupilSize * w4) / rest;
-                }
-            }
+            var blinkEye = isLeft ? expressions[blink]?.leftEye : expressions[blink]?.rightEye;
+            float blinkWeight = blinkEye != null ? expressions[blink]!.weight : 0f;
 
-            bool winkEye = isLeft == WinkConfig.WinkLeftEye.Value;
-            bool seductive = style == WinkStyle.Seductive;
-            float fLids = winkEye ? amt : (seductive ? amt * WinkConfig.SultryLid.Value : 0f);
-            float fRest = winkEye ? amt : 0f;
+            var pose = Read(__result);
+            WinkBlend.Apply(ref pose, blinkEye != null ? Read(blinkEye) : default, blinkWeight, total,
+                Read(closed), amt, isLeft == WinkConfig.WinkLeftEye.Value, style == WinkStyle.Seductive,
+                WinkConfig.SultryLid.Value);
+            Write(pose, __result);
+        }
 
-            __result.upperLidClosedPercent = Mathf.Lerp(__result.upperLidClosedPercent, closed.upperLidClosedPercent, fLids);
-            __result.lowerLidClosedPercent = Mathf.Lerp(__result.lowerLidClosedPercent, closed.lowerLidClosedPercent, fLids);
-            __result.upperLidAngle = Mathf.Lerp(__result.upperLidAngle, closed.upperLidAngle, fRest);
-            __result.lowerLidAngle = Mathf.Lerp(__result.lowerLidAngle, closed.lowerLidAngle, fRest);
-            __result.pupilSize = Mathf.Lerp(__result.pupilSize, closed.pupilSize, fRest);
+        private static LidPose Read(EyeSettings e) => new LidPose
+        {
+            UpperClosed = e.upperLidClosedPercent,
+            LowerClosed = e.lowerLidClosedPercent,
+            UpperAngle = e.upperLidAngle,
+            LowerAngle = e.lowerLidAngle,
+            Pupil = e.pupilSize,
+        };
+
+        private static void Write(in LidPose p, EyeSettings e)
+        {
+            e.upperLidClosedPercent = p.UpperClosed;
+            e.lowerLidClosedPercent = p.LowerClosed;
+            e.upperLidAngle = p.UpperAngle;
+            e.lowerLidAngle = p.LowerAngle;
+            e.pupilSize = p.Pupil;
         }
     }
 
