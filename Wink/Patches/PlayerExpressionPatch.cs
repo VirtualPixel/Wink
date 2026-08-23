@@ -191,7 +191,11 @@ namespace Wink
                 && __instance.playerAvatar != null
                 && __instance == __instance.playerAvatar.playerExpression;
 
-            if (isWorldAvatar && MenuManager.instance != null && !MenuManager.instance.currentMenuPage)
+            // NoTextInputsActive covers the chat box, the debug console and menu text fields. Vanilla
+            // gets that for free: chat calls InputDisableMovement, which makes InputManager drop the
+            // expression keys. We read the raw KeyCode, so typing a 4 into chat would fire a wink.
+            if (isWorldAvatar && MenuManager.instance != null && !MenuManager.instance.currentMenuPage
+                && SemiFunc.NoTextInputsActive())
             {
                 if (Input.GetKeyDown(WinkConfig.WinkKey.Value))
                 {
