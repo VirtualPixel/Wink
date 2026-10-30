@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Works on the 0.5 game build.
+
 ## 1.0.2
 
 - The wink no longer ends on a stray blink. The blink sent to players without the mod was still fading out when the wink finished, so for a few frames everyone watching with the mod saw both eyes drop a third shut.
